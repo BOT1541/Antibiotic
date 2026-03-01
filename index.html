@@ -8,78 +8,87 @@
 <title>Антибиотики · СКАТ 2025</title>
 <style>
 :root {
- --bg: #f0f2f5; --card: #fff; --text: #1a1d23; --sub: #6b7280; --accent: #0c6b5e;
+ --bg: #f2f3f7; --card: #fff; --text: #1a1d23; --sub: #8b8e96; --accent: #0c6b5e;
  --accent2: #0a5a50; --blue: #2563eb; --purple: #7c3aed; --teal: #0d9488;
  --orange: #ea580c; --red: #dc2626; --green: #16a34a; --pink: #d946ef;
- --amber: #f59e0b; --header-bg: linear-gradient(135deg, #122a42 0%, #0c6b5e 100%);
- --shadow: 0 1px 3px rgba(0,0,0,0.06); --radius: 14px;
+ --amber: #f59e0b; --header-bg: linear-gradient(160deg, #0f2b3c 0%, #0c6b5e 50%, #14967e 100%);
+ --shadow: 0 2px 8px rgba(0,0,0,0.04); --shadow-md: 0 4px 16px rgba(0,0,0,0.07); --radius: 16px;
 }
 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro', 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.5; min-height: 100vh; min-height: 100dvh; overflow-x: hidden; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro', 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.5; min-height: 100vh; min-height: 100dvh; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
 input { font-family: inherit; }
 
-.header { background: var(--header-bg); padding: 20px 16px 14px; color: #fff; position: sticky; top: 0; z-index: 100; }
-.header h1 { font-size: 19px; font-weight: 800; letter-spacing: -0.3px; }
-.header .sub { font-size: 11px; opacity: 0.7; margin-top: 2px; }
-.search { width: 100%; padding: 10px 14px 10px 36px; border-radius: 12px; border: none; font-size: 15px; background: rgba(255,255,255,0.13); color: #fff; outline: none; margin-top: 12px; }
-.search::placeholder { color: rgba(255,255,255,0.5); }
-.search-wrap { position: relative; }
-.search-wrap::before { content: '🔍'; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 14px; margin-top: 6px; }
+/* ── Header: compact, glassmorphism feel ── */
+.header { background: var(--header-bg); padding: 16px 16px 12px; color: #fff; position: sticky; top: 0; z-index: 100; }
+.header h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.4px; }
+.header .sub { font-size: 11px; opacity: 0.6; margin-top: 1px; letter-spacing: 0.2px; }
+.search-wrap { position: relative; margin-top: 10px; }
+.search { width: 100%; padding: 10px 14px 10px 38px; border-radius: 14px; border: none; font-size: 15px; background: rgba(255,255,255,0.12); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: #fff; outline: none; transition: background 0.2s; }
+.search:focus { background: rgba(255,255,255,0.2); }
+.search::placeholder { color: rgba(255,255,255,0.45); }
+.search-wrap::before { content: '🔍'; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 15px; }
 
-.tabs { display: flex; background: var(--card); border-bottom: 1px solid #e5e7eb; position: sticky; top: 82px; z-index: 99; }
-.tab { flex: 1; text-align: center; padding: 11px 0; font-size: 12.5px; font-weight: 700; color: var(--sub); cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s; user-select: none; }
-.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+/* ── Tabs: horizontal scroll, large icons, pill-shaped active ── */
+.tabs { display: flex; gap: 4px; padding: 8px 12px; background: var(--card); border-bottom: 1px solid rgba(0,0,0,0.05); position: sticky; top: 74px; z-index: 99; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 14px; font-size: 10.5px; font-weight: 700; color: var(--sub); cursor: pointer; border-radius: 14px; transition: all 0.25s ease; user-select: none; white-space: nowrap; flex-shrink: 0; min-width: 72px; position: relative; letter-spacing: 0.1px; }
+.tab .tab-icon { font-size: 22px; transition: transform 0.25s ease; }
+.tab.active { color: var(--accent); background: rgba(12,107,94,0.08); }
+.tab.active .tab-icon { transform: scale(1.15); }
+.tab:active { transform: scale(0.95); }
 
-.content { padding: 14px 12px 100px; }
+.content { padding: 12px 12px 100px; }
 
-/* Drug cards */
-.group-header { display: flex; align-items: center; gap: 8px; margin: 16px 0 10px; }
-.group-icon { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; color: #fff; flex-shrink: 0; }
-.group-title { font-weight: 800; font-size: 15px; color: var(--text); }
+/* ── Drug cards: elevated, soft corners ── */
+.group-header { display: flex; align-items: center; gap: 10px; margin: 20px 0 10px; padding: 0 2px; }
+.group-icon { width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; color: #fff; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+.group-title { font-weight: 800; font-size: 14px; color: var(--text); line-height: 1.3; }
 
-.drug { margin-bottom: 8px; border-radius: var(--radius); overflow: hidden; background: var(--card); box-shadow: var(--shadow); }
-.drug-head { padding: 13px 14px; display: flex; align-items: center; gap: 8px; cursor: pointer; border-left: 4px solid var(--sub); }
-.drug-name { font-weight: 700; font-size: 15px; color: var(--text); line-height: 1.3; flex: 1; min-width: 0; }
-.drug-trade { font-size: 11px; color: var(--sub); margin-top: 1px; }
-.drug-tag { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 20px; white-space: nowrap; flex-shrink: 0; max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
-.drug-arrow { font-size: 16px; color: #bbb; transition: transform 0.2s; flex-shrink: 0; }
-.drug-arrow.open { transform: rotate(180deg); }
+.drug { margin-bottom: 8px; border-radius: var(--radius); overflow: hidden; background: var(--card); box-shadow: var(--shadow); transition: box-shadow 0.2s; }
+.drug:active { box-shadow: var(--shadow-md); }
+.drug-head { padding: 14px 14px; display: flex; align-items: center; gap: 10px; cursor: pointer; border-left: 4px solid var(--sub); transition: border-color 0.2s; }
+.drug-name { font-weight: 700; font-size: 15.5px; color: var(--text); line-height: 1.25; flex: 1; min-width: 0; }
+.drug-trade { font-size: 11.5px; color: var(--sub); margin-top: 2px; font-weight: 500; }
+.drug-tag { font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 20px; white-space: nowrap; flex-shrink: 0; max-width: 140px; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.1px; }
+.drug-arrow { font-size: 16px; color: #ccc; transition: transform 0.25s ease; flex-shrink: 0; }
+.drug-arrow.open { transform: rotate(180deg); color: var(--accent); }
 
-.drug-body { padding: 0 14px 14px; display: none; animation: fadeIn 0.2s ease; }
+.drug-body { padding: 0 14px 16px; display: none; animation: slideDown 0.25s ease; }
 .drug-body.open { display: block; }
 .drug-body { border-left: 4px solid var(--sub); }
 
 .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
-.chip { background: #f8fafc; border-radius: 10px; padding: 7px 10px; }
-.chip-label { font-size: 9.5px; font-weight: 700; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.5px; }
-.chip-value { font-size: 13px; font-weight: 600; color: #334155; margin-top: 1px; }
+.chip { background: #f6f8fb; border-radius: 12px; padding: 8px 11px; border: 1px solid rgba(0,0,0,0.03); }
+.chip-label { font-size: 9px; font-weight: 800; color: #a0a4ab; text-transform: uppercase; letter-spacing: 0.6px; }
+.chip-value { font-size: 13px; font-weight: 600; color: #334155; margin-top: 2px; }
 
-.info-line { font-size: 12.5px; color: var(--sub); margin-top: 3px; line-height: 1.5; }
+.info-line { font-size: 12.5px; color: var(--sub); margin-top: 3px; line-height: 1.55; }
 .info-line b { color: #475569; }
 .info-line.green { color: var(--green); }
 
-.skat-note { font-size: 11.5px; color: #1e40af; background: #eff6ff; border-radius: 8px; padding: 6px 10px; margin-top: 8px; line-height: 1.5; border-left: 3px solid #3b82f6; }
+.skat-note { font-size: 12px; color: #1e40af; background: linear-gradient(135deg, #eff6ff 0%, #e8f0fe 100%); border-radius: 12px; padding: 8px 12px; margin-top: 8px; line-height: 1.5; border-left: 3px solid #3b82f6; }
 
 .tissue-bar { display: flex; gap: 4px; margin-top: 8px; flex-wrap: wrap; }
-.tissue { font-size: 11px; padding: 3px 7px; border-radius: 8px; font-weight: 600; }
+.tissue { font-size: 11px; padding: 4px 8px; border-radius: 10px; font-weight: 600; }
 
-.warn { font-size: 12px; color: var(--red); background: #fef2f2; border-radius: 8px; padding: 6px 10px; margin-top: 4px; font-weight: 500; line-height: 1.4; }
+.warn { font-size: 12px; color: #b91c1c; background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); border-radius: 12px; padding: 7px 11px; margin-top: 5px; font-weight: 500; line-height: 1.4; }
 
-/* Site cards */
-.site { background: var(--card); border-radius: var(--radius); padding: 13px 14px; margin-bottom: 8px; box-shadow: var(--shadow); cursor: pointer; }
-.site-head { display: flex; align-items: center; gap: 8px; }
-.site-emoji { font-size: 20px; flex-shrink: 0; }
-.site-name { font-weight: 700; font-size: 14px; color: var(--text); flex: 1; }
-.site-body { margin-top: 10px; display: none; animation: fadeIn 0.2s ease; }
+/* ── Site cards ── */
+.site { background: var(--card); border-radius: var(--radius); padding: 14px 15px; margin-bottom: 8px; box-shadow: var(--shadow); cursor: pointer; transition: box-shadow 0.2s; }
+.site:active { box-shadow: var(--shadow-md); }
+.site-head { display: flex; align-items: center; gap: 10px; }
+.site-emoji { font-size: 22px; flex-shrink: 0; }
+.site-name { font-weight: 700; font-size: 14.5px; color: var(--text); flex: 1; }
+.site-body { margin-top: 10px; display: none; animation: slideDown 0.25s ease; }
 .site-body.open { display: block; }
 .site-drugs { font-size: 13px; color: #334155; line-height: 1.6; font-weight: 500; }
 .site-note { font-size: 12px; color: var(--sub); margin-top: 6px; line-height: 1.5; font-style: italic; }
 
-/* Strat cards */
+/* ── Strat cards ── */
 .strat { background: var(--card); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px; box-shadow: var(--shadow); }
-.strat-type { font-size: 18px; font-weight: 900; }
+.strat-type { font-size: 20px; font-weight: 900; }
 .strat-desc { font-size: 13px; color: #475569; font-weight: 600; margin: 4px 0 6px; }
-.strat-abx { font-size: 13px; color: #1e40af; background: #eff6ff; border-radius: 8px; padding: 6px 10px; line-height: 1.5; }
+.strat-abx { font-size: 13px; color: #1e40af; background: linear-gradient(135deg, #eff6ff 0%, #e8f0fe 100%); border-radius: 12px; padding: 8px 12px; line-height: 1.5; }
 .strat-criteria { font-size: 12px; color: var(--sub); margin-top: 6px; line-height: 1.5; }
 
 .principles { background: var(--card); border-radius: var(--radius); padding: 14px 16px; margin-top: 16px; box-shadow: var(--shadow); }
@@ -89,63 +98,65 @@ input { font-family: inherit; }
 .empty { text-align: center; color: var(--sub); margin-top: 50px; font-size: 14px; }
 .footer { text-align: center; padding: 20px 16px; font-size: 10px; color: #bbb; }
 
-/* Gene cards */
+/* ── Gene cards ── */
 .gene-card { background: var(--card); border-radius: var(--radius); margin-bottom: 12px; overflow: hidden; box-shadow: var(--shadow); }
 .gene-head { padding: 14px 16px; display: flex; align-items: center; gap: 10px; cursor: pointer; }
-.gene-emoji { font-size: 22px; flex-shrink: 0; }
+.gene-emoji { font-size: 24px; flex-shrink: 0; }
 .gene-name { font-weight: 800; font-size: 18px; flex: 1; }
 .gene-class { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 20px; white-space: nowrap; }
-.gene-body { padding: 0 16px 16px; display: none; animation: fadeIn 0.2s ease; }
+.gene-body { padding: 0 16px 16px; display: none; animation: slideDown 0.25s ease; }
 .gene-body.open { display: block; }
 .gene-section { margin-top: 10px; }
 .gene-section-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--sub); margin-bottom: 4px; }
 .gene-section-text { font-size: 13px; color: #334155; line-height: 1.6; }
 .gene-r { color: var(--red); font-weight: 600; }
 .gene-s { color: var(--green); font-weight: 600; }
-.gene-therapy-item { font-size: 13px; color: #1e3a5f; background: #f0f7ff; border-radius: 8px; padding: 6px 10px; margin-top: 4px; line-height: 1.5; border-left: 3px solid #3b82f6; }
-.gene-algo { font-size: 13px; font-weight: 700; color: #0c4a6e; background: #e0f2fe; border-radius: 10px; padding: 10px 12px; margin-top: 10px; line-height: 1.5; }
-.gene-skat { font-size: 12px; color: #1e40af; background: #eff6ff; border-radius: 8px; padding: 6px 10px; margin-top: 8px; line-height: 1.5; border-left: 3px solid #3b82f6; }
-.gene-warn { font-size: 12px; color: var(--red); background: #fef2f2; border-radius: 8px; padding: 6px 10px; margin-top: 6px; font-weight: 600; line-height: 1.4; }
+.gene-therapy-item { font-size: 13px; color: #1e3a5f; background: linear-gradient(135deg, #f0f7ff 0%, #e8f0fe 100%); border-radius: 12px; padding: 7px 11px; margin-top: 4px; line-height: 1.5; border-left: 3px solid #3b82f6; }
+.gene-algo { font-size: 13px; font-weight: 700; color: #0c4a6e; background: linear-gradient(135deg, #e0f2fe 0%, #d0e8fc 100%); border-radius: 12px; padding: 10px 12px; margin-top: 10px; line-height: 1.5; }
+.gene-skat { font-size: 12px; color: #1e40af; background: linear-gradient(135deg, #eff6ff 0%, #e8f0fe 100%); border-radius: 12px; padding: 7px 11px; margin-top: 8px; line-height: 1.5; border-left: 3px solid #3b82f6; }
+.gene-warn { font-size: 12px; color: #b91c1c; background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); border-radius: 12px; padding: 7px 11px; margin-top: 6px; font-weight: 600; line-height: 1.4; }
 .combo-card { background: var(--card); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 8px; box-shadow: var(--shadow); }
 .combo-title { font-weight: 800; font-size: 14px; margin-bottom: 4px; }
 .combo-action { font-size: 13px; color: #334155; line-height: 1.5; }
 .gene-intro { font-size: 13px; color: #475569; line-height: 1.6; margin-bottom: 14px; background: #fff; border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
 .gene-intro b { color: var(--text); }
 
-/* Empiric therapy cards */
+/* ── Empiric therapy cards ── */
 .emp-loc { background: var(--card); border-radius: var(--radius); margin-bottom: 10px; overflow: hidden; box-shadow: var(--shadow); }
 .emp-loc-head { padding: 13px 14px; display: flex; align-items: center; gap: 10px; cursor: pointer; border-left: 4px solid var(--accent); }
 .emp-loc-name { font-weight: 700; font-size: 14px; flex: 1; }
-.emp-loc-body { padding: 0 14px 14px; display: none; animation: fadeIn 0.2s ease; border-left: 4px solid var(--accent); }
+.emp-loc-body { padding: 0 14px 14px; display: none; animation: slideDown 0.25s ease; border-left: 4px solid var(--accent); }
 .emp-loc-body.open { display: block; }
-.emp-type-row { margin-top: 8px; border-radius: 10px; padding: 8px 10px; }
+.emp-type-row { margin-top: 8px; border-radius: 12px; padding: 8px 10px; }
 .emp-type-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 3px; }
 .emp-type-drugs { font-size: 13px; color: #1e3a5f; line-height: 1.6; }
 .emp-type-note { font-size: 11.5px; color: var(--sub); margin-top: 3px; font-style: italic; }
 
-/* Interactions */
+/* ── Interactions ── */
 .ix-grid { display: grid; gap: 8px; }
-.ix-card { background: var(--card); border-radius: var(--radius); padding: 12px 14px; box-shadow: var(--shadow); cursor: pointer; }
+.ix-card { background: var(--card); border-radius: var(--radius); padding: 13px 14px; box-shadow: var(--shadow); cursor: pointer; }
 .ix-head { display: flex; align-items: center; gap: 8px; }
 .ix-icon { font-size: 18px; flex-shrink: 0; }
 .ix-pair { font-weight: 700; font-size: 13px; flex: 1; }
-.ix-severity { font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 12px; }
-.ix-body { margin-top: 8px; font-size: 12.5px; color: #475569; line-height: 1.6; display: none; animation: fadeIn 0.2s ease; }
+.ix-severity { font-size: 10px; font-weight: 800; padding: 3px 10px; border-radius: 12px; }
+.ix-body { margin-top: 8px; font-size: 12.5px; color: #475569; line-height: 1.6; display: none; animation: slideDown 0.25s ease; }
 .ix-body.open { display: block; }
 .ix-filter { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
-.ix-filter-btn { font-size: 11px; font-weight: 700; padding: 5px 12px; border-radius: 20px; border: none; cursor: pointer; background: #e5e7eb; color: #475569; }
-.ix-filter-btn.active { background: var(--accent); color: #fff; }
+.ix-filter-btn { font-size: 11px; font-weight: 700; padding: 6px 14px; border-radius: 20px; border: none; cursor: pointer; background: #e9ebf0; color: #475569; transition: all 0.2s; }
+.ix-filter-btn:active { transform: scale(0.95); }
+.ix-filter-btn.active { background: var(--accent); color: #fff; box-shadow: 0 2px 6px rgba(12,107,94,0.25); }
 
-/* Tissue legend */
-.tissue-legend { background: var(--card); border-radius: var(--radius); padding: 10px 14px; margin-bottom: 12px; box-shadow: var(--shadow); }
-.tissue-legend-title { font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
-.tissue-legend-row { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+/* ── Tissue legend ── */
+.tissue-legend { background: var(--card); border-radius: var(--radius); padding: 11px 14px; margin-bottom: 12px; box-shadow: var(--shadow); }
+.tissue-legend-title { font-size: 11.5px; font-weight: 800; color: var(--text); margin-bottom: 6px; letter-spacing: 0.1px; }
+.tissue-legend-row { display: flex; flex-wrap: wrap; gap: 6px 14px; }
 .tissue-legend-item { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--sub); }
-.tissue-legend-sep { width: 100%; border-top: 1px solid #e5e7eb; margin: 5px 0; }
-.tissue-legend-marks { display: flex; gap: 12px; }
-.tissue-legend-mark { display: flex; align-items: center; gap: 3px; font-size: 11.5px; }
+.tissue-legend-sep { width: 100%; border-top: 1px solid #eef0f3; margin: 6px 0; }
+.tissue-legend-marks { display: flex; gap: 14px; }
+.tissue-legend-mark { display: flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--sub); }
 
-@keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideDown { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 </style>
 </head>
 <body>
@@ -159,12 +170,12 @@ input { font-family: inherit; }
 </div>
 
 <div class="tabs">
- <div class="tab active" data-tab="drugs">💊 Препараты</div>
- <div class="tab" data-tab="sites">🎯 Клиника</div>
- <div class="tab" data-tab="empiric">🩺 Эмпирика</div>
- <div class="tab" data-tab="genes">🧬 Гены</div>
- <div class="tab" data-tab="interact">⚡ Совместимость</div>
- <div class="tab" data-tab="strat">📊 Типы</div>
+ <div class="tab active" data-tab="drugs"><span class="tab-icon">💊</span>Препараты</div>
+ <div class="tab" data-tab="sites"><span class="tab-icon">🎯</span>Клиника</div>
+ <div class="tab" data-tab="empiric"><span class="tab-icon">🩺</span>Эмпирика</div>
+ <div class="tab" data-tab="genes"><span class="tab-icon">🧬</span>Гены</div>
+ <div class="tab" data-tab="interact"><span class="tab-icon">⚡</span>Совместимость</div>
+ <div class="tab" data-tab="strat"><span class="tab-icon">📊</span>Типы</div>
 </div>
 
 <div class="content" id="content"></div>
@@ -749,14 +760,20 @@ function renderInteract() {
  `;
 }
 
+const FOOTER = `<div class="footer">
+ <div style="margin-bottom:6px;font-size:11px;color:#9ca3af;">Источник: СКАТ 2025 (3-е издание)</div>
+ <div style="font-size:12px;color:#6b7280;font-weight:600;">Разработано: Slastnikov E.D.</div>
+ <div style="font-size:11px;margin-top:2px;"><a href="https://t.me/eve6383" style="color:var(--accent);text-decoration:none;">@eve6383</a></div>
+</div>`;
+
 function render() {
  const c = document.getElementById("content");
- if (activeTab === "drugs") c.innerHTML = renderDrugs();
- else if (activeTab === "sites") c.innerHTML = renderSites();
- else if (activeTab === "empiric") c.innerHTML = renderEmpiric();
- else if (activeTab === "genes") c.innerHTML = renderGenes();
- else if (activeTab === "interact") c.innerHTML = renderInteract();
- else c.innerHTML = renderStrat();
+ if (activeTab === "drugs") c.innerHTML = renderDrugs() + FOOTER;
+ else if (activeTab === "sites") c.innerHTML = renderSites() + FOOTER;
+ else if (activeTab === "empiric") c.innerHTML = renderEmpiric() + FOOTER;
+ else if (activeTab === "genes") c.innerHTML = renderGenes() + FOOTER;
+ else if (activeTab === "interact") c.innerHTML = renderInteract() + FOOTER;
+ else c.innerHTML = renderStrat() + FOOTER;
 }
 
 // ══════════ EVENT LISTENERS ══════════
