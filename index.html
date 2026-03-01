@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Антибиотики · СКАТ 2025</title>
+<style>
+:root {
+  --bg: #f0f2f5; --card: #fff; --text: #1a1d23; --sub: #6b7280; --accent: #0c6b5e;
+  --accent2: #0a5a50; --blue: #2563eb; --purple: #7c3aed; --teal: #0d9488;
+  --orange: #ea580c; --red: #dc2626; --green: #16a34a; --pink: #d946ef;
+  --amber: #f59e0b; --header-bg: linear-gradient(135deg, #122a42 0%, #0c6b5e 100%);
+  --shadow: 0 1px 3px rgba(0,0,0,0.06); --radius: 14px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro', 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.5; min-height: 100vh; min-height: 100dvh; overflow-x: hidden; }
+input { font-family: inherit; }
+
+.header { background: var(--header-bg); padding: 20px 16px 14px; color: #fff; position: sticky; top: 0; z-index: 100; }
+.header h1 { font-size: 19px; font-weight: 800; letter-spacing: -0.3px; }
+.header .sub { font-size: 11px; opacity: 0.7; margin-top: 2px; }
+.search { width: 100%; padding: 10px 14px 10px 36px; border-radius: 12px; border: none; font-size: 15px; background: rgba(255,255,255,0.13); color: #fff; outline: none; margin-top: 12px; }
+.search::placeholder { color: rgba(255,255,255,0.5); }
+.search-wrap { position: relative; }
+.search-wrap::before { content: '🔍'; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 14px; margin-top: 6px; }
+
+.tabs { display: flex; background: var(--card); border-bottom: 1px solid #e5e7eb; position: sticky; top: 82px; z-index: 99; }
+.tab { flex: 1; text-align: center; padding: 11px 0; font-size: 12.5px; font-weight: 700; color: var(--sub); cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s; user-select: none; }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+.content { padding: 14px 12px 100px; }
+
+/* Drug cards */
+.group-header { display: flex; align-items: center; gap: 8px; margin: 16px 0 10px; }
+.group-icon { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; color: #fff; flex-shrink: 0; }
+.group-title { font-weight: 800; font-size: 15px; color: var(--text); }
+
+.drug { margin-bottom: 8px; border-radius: var(--radius); overflow: hidden; background: var(--card); box-shadow: var(--shadow); }
+.drug-head { padding: 13px 14px; display: flex; align-items: center; gap: 8px; cursor: pointer; border-left: 4px solid var(--sub); }
+.drug-name { font-weight: 700; font-size: 15px; color: var(--text); line-height: 1.3; flex: 1; min-width: 0; }
+.drug-trade { font-size: 11px; color: var(--sub); margin-top: 1px; }
+.drug-tag { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 20px; white-space: nowrap; flex-shrink: 0; max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
+.drug-arrow { font-size: 16px; color: #bbb; transition: transform 0.2s; flex-shrink: 0; }
+.drug-arrow.open { transform: rotate(180deg); }
+
+.drug-body { padding: 0 14px 14px; display: none; animation: fadeIn 0.2s ease; }
+.drug-body.open { display: block; }
+.drug-body { border-left: 4px solid var(--sub); }
+
+.chips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+.chip { background: #f8fafc; border-radius: 10px; padding: 7px 10px; }
+.chip-label { font-size: 9.5px; font-weight: 700; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.5px; }
+.chip-value { font-size: 13px; font-weight: 600; color: #334155; margin-top: 1px; }
+
+.info-line { font-size: 12.5px; color: var(--sub); margin-top: 3px; line-height: 1.5; }
+.info-line b { color: #475569; }
+.info-line.green { color: var(--green); }
+
+.skat-note { font-size: 11.5px; color: #1e40af; background: #eff6ff; border-radius: 8px; padding: 6px 10px; margin-top: 8px; line-height: 1.5; border-left: 3px solid #3b82f6; }
+
+.tissue-bar { display: flex; gap: 4px; margin-top: 8px; flex-wrap: wrap; }
+.tissue { font-size: 11px; padding: 3px 7px; border-radius: 8px; font-weight: 600; }
+
+.warn { font-size: 12px; color: var(--red); background: #fef2f2; border-radius: 8px; padding: 6px 10px; margin-top: 4px; font-weight: 500; line-height: 1.4; }
+
+/* Site cards */
+.site { background: var(--card); border-radius: var(--radius); padding: 13px 14px; margin-bottom: 8px; box-shadow: var(--shadow); cursor: pointer; }
+.site-head { display: flex; align-items: center; gap: 8px; }
+.site-emoji { font-size: 20px; flex-shrink: 0; }
+.site-name { font-weight: 700; font-size: 14px; color: var(--text); flex: 1; }
+.site-body { margin-top: 10px; display: none; animation: fadeIn 0.2s ease; }
+.site-body.open { display: block; }
+.site-drugs { font-size: 13px; color: #334155; line-height: 1.6; font-weight: 500; }
+.site-note { font-size: 12px; color: var(--sub); margin-top: 6px; line-height: 1.5; font-style: italic; }
+
+/* Strat cards */
+.strat { background: var(--card); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px; box-shadow: var(--shadow); }
+.strat-type { font-size: 18px; font-weight: 900; }
+.strat-desc { font-size: 13px; color: #475569; font-weight: 600; margin: 4px 0 6px; }
+.strat-abx { font-size: 13px; color: #1e40af; background: #eff6ff; border-radius: 8px; padding: 6px 10px; line-height: 1.5; }
+.strat-criteria { font-size: 12px; color: var(--sub); margin-top: 6px; line-height: 1.5; }
+
+.principles { background: var(--card); border-radius: var(--radius); padding: 14px 16px; margin-top: 16px; box-shadow: var(--shadow); }
+.principles h3 { font-size: 14px; font-weight: 800; margin-bottom: 8px; }
+.principles .p-item { font-size: 12.5px; color: #475569; line-height: 1.7; padding: 2px 0; }
+
+.empty { text-align: center; color: var(--sub); margin-top: 50px; font-size: 14px; }
+.footer { text-align: center; padding: 20px 16px; font-size: 10px; color: #bbb; }
+
+/* Gene cards */
+.gene-card { background: var(--card); border-radius: var(--radius); margin-bottom: 12px; overflow: hidden; box-shadow: var(--shadow); }
+.gene-head { padding: 14px 16px; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.gene-emoji { font-size: 22px; flex-shrink: 0; }
+.gene-name { font-weight: 800; font-size: 18px; flex: 1; }
+.gene-class { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 20px; white-space: nowrap; }
+.gene-body { padding: 0 16px 16px; display: none; animation: fadeIn 0.2s ease; }
+.gene-body.open { display: block; }
+.gene-section { margin-top: 10px; }
+.gene-section-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--sub); margin-bottom: 4px; }
+.gene-section-text { font-size: 13px; color: #334155; line-height: 1.6; }
+.gene-r { color: var(--red); font-weight: 600; }
+.gene-s { color: var(--green); font-weight: 600; }
+.gene-therapy-item { font-size: 13px; color: #1e3a5f; background: #f0f7ff; border-radius: 8px; padding: 6px 10px; margin-top: 4px; line-height: 1.5; border-left: 3px solid #3b82f6; }
+.gene-algo { font-size: 13px; font-weight: 700; color: #0c4a6e; background: #e0f2fe; border-radius: 10px; padding: 10px 12px; margin-top: 10px; line-height: 1.5; }
+.gene-skat { font-size: 12px; color: #1e40af; background: #eff6ff; border-radius: 8px; padding: 6px 10px; margin-top: 8px; line-height: 1.5; border-left: 3px solid #3b82f6; }
+.gene-warn { font-size: 12px; color: var(--red); background: #fef2f2; border-radius: 8px; padding: 6px 10px; margin-top: 6px; font-weight: 600; line-height: 1.4; }
+.combo-card { background: var(--card); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 8px; box-shadow: var(--shadow); }
+.combo-title { font-weight: 800; font-size: 14px; margin-bottom: 4px; }
+.combo-action { font-size: 13px; color: #334155; line-height: 1.5; }
+.gene-intro { font-size: 13px; color: #475569; line-height: 1.6; margin-bottom: 14px; background: #fff; border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
+.gene-intro b { color: var(--text); }
+
+/* Empiric therapy cards */
+.emp-loc { background: var(--card); border-radius: var(--radius); margin-bottom: 10px; overflow: hidden; box-shadow: var(--shadow); }
+.emp-loc-head { padding: 13px 14px; display: flex; align-items: center; gap: 10px; cursor: pointer; border-left: 4px solid var(--accent); }
+.emp-loc-name { font-weight: 700; font-size: 14px; flex: 1; }
+.emp-loc-body { padding: 0 14px 14px; display: none; animation: fadeIn 0.2s ease; border-left: 4px solid var(--accent); }
+.emp-loc-body.open { display: block; }
+.emp-type-row { margin-top: 8px; border-radius: 10px; padding: 8px 10px; }
+.emp-type-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 3px; }
+.emp-type-drugs { font-size: 13px; color: #1e3a5f; line-height: 1.6; }
+.emp-type-note { font-size: 11.5px; color: var(--sub); margin-top: 3px; font-style: italic; }
+
+/* Interactions */
+.ix-grid { display: grid; gap: 8px; }
+.ix-card { background: var(--card); border-radius: var(--radius); padding: 12px 14px; box-shadow: var(--shadow); cursor: pointer; }
+.ix-head { display: flex; align-items: center; gap: 8px; }
+.ix-icon { font-size: 18px; flex-shrink: 0; }
+.ix-pair { font-weight: 700; font-size: 13px; flex: 1; }
+.ix-severity { font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 12px; }
+.ix-body { margin-top: 8px; font-size: 12.5px; color: #475569; line-height: 1.6; display: none; animation: fadeIn 0.2s ease; }
+.ix-body.open { display: block; }
+.ix-filter { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+.ix-filter-btn { font-size: 11px; font-weight: 700; padding: 5px 12px; border-radius: 20px; border: none; cursor: pointer; background: #e5e7eb; color: #475569; }
+.ix-filter-btn.active { background: var(--accent); color: #fff; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Антибиотики: справочник</h1>
+  <div class="sub">СКАТ 2025 (3-е изд.) · 25 АМП · гены · эмпирика · взаимодействия</div>
+  <div class="search-wrap">
+    <input class="search" id="search" placeholder="Поиск по названию, показаниям..." autocomplete="off">
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" data-tab="drugs">💊 АМП</div>
+  <div class="tab" data-tab="sites">🎯 Клиника</div>
+  <div class="tab" data-tab="empiric">🩺 Эмпирика</div>
+  <div class="tab" data-tab="genes">🧬 Гены</div>
+  <div class="tab" data-tab="interact">⚡ Совмест.</div>
+  <div class="tab" data-tab="strat">📊 Типы</div>
+</div>
+
+<div class="content" id="content"></div>
+
+<script>
+// ══════════ DATA ══════════
+const DRUGS = [
+  { group:"ЦЕФАЛОСПОРИНЫ III", groupColor:"#2563eb", groupIcon:"III",
+    items:[
+      { name:"Цефотаксим", trade:"Клафоран", tag:"III пок.", tagColor:"#2563eb", dose:"2 г", regime:"3–4 р/сут", route:"В/в, в/м", max:"12 г/сут (ЦНС)", excr:"90% почки", geb:true, tissue:{lungs:2,cns:2,bones:1,urine:2,bile:1}, skat:"Группа А. Внебольн. инф. Высокий риск селекции БЛРС — не для нозоком.", warnings:["Не эффективен при нозоком. БЛРС-инф."] },
+      { name:"Цефотаксим/сульбактам", trade:"Цефосульбин", tag:"III + ИБЛ", tagColor:"#2563eb", dose:"1,5–3 г", regime:"3–4 р/сут", route:"В/в", max:"12 г цефотаксима", excr:"90% почки", geb:true, tissue:{lungs:2,cns:2,bones:1,urine:2,bile:1}, skat:"1-я линия тип II. Анти-БЛРС активность за счёт сульбактама", warnings:[] },
+      { name:"Цефоперазон/сульбактам", trade:"Бакперазон", tag:"Антисинегн.", tagColor:"#ea580c", dose:"4 г", regime:"2 р/сут", route:"В/в, в/м", max:"8+4 г/сут", excr:"Цефоп. 75% желчь, сульб. 84% почки", geb:false, tissue:{lungs:2,cns:0,bones:1,urine:1,bile:2}, skat:"Группа Б. Нозоком. инф., антисинегнойный. Acinetobacter при документированной чувствительности", warnings:[] },
+      { name:"Цефтазидим", trade:"Фортум", tag:"Антисинегн.", tagColor:"#ea580c", dose:"2 г", regime:"3 р/сут", route:"В/в", max:"6 г/сут", excr:"90% почки", geb:false, notes:"Возможна продлённая инфузия 2–3 ч", tissue:{lungs:2,cns:1,bones:1,urine:2,bile:1}, skat:"Группа Б-В. P. aeruginosa, тяж. обострение ХОБЛ", warnings:["Высокий риск селекции БЛРС"] },
+      { name:"Цефтазидим/авибактам", trade:"Завицефта", tag:"Анти-КПЭ", tagColor:"#dc2626", dose:"2,5 г (2г/0,5г)", regime:"Каждые 8 ч", route:"В/в (2-ч инфузия)", max:"—", excr:"Почки, авибакт. 97%", geb:false, notes:"Авибактам: β-лактамазы А, С, частично D. НЕ активен vs МБЛ (класс B, NDM)!", tissue:{lungs:2,cns:1,bones:1,urine:2,bile:1}, skat:"Группа В. Единственный зарег. в РФ vs CRE. Монотерапия только KPC/OXA-48. При NDM + азтреонам", warnings:["При МБЛ (NDM) — комбинировать с азтреонамом!","Устойчивость к CAZ/AVI растёт — >200 вариантов KPC"] },
+      { name:"Цефтриаксон", trade:"", tag:"III пок.", tagColor:"#2563eb", dose:"2 г", regime:"1–2 р/сут", route:"В/в, в/м", max:"4 г/сут (тяж.)", excr:"50% почки, 40% желчь", geb:true, tissue:{lungs:2,cns:2,bones:1,urine:2,bile:2}, skat:"Группа А-Б. ВП, ИМП, менингит. При типе II: до 4 г/сут", warnings:["Высокий коллатеральный ущерб (БЛРС)","Противопоказан недоношенным (до 41 нед. ГВ+ХВ)"] },
+    ]},
+  { group:"ЦЕФАЛОСПОРИНЫ IV", groupColor:"#7c3aed", groupIcon:"IV",
+    items:[
+      { name:"Цефепим", trade:"Максипим", tag:"IV пок.", tagColor:"#7c3aed", dose:"2 г", regime:"2–3 р/сут", route:"В/в, в/м", max:"6 г/сут", excr:"85% почки", geb:true, tissue:{lungs:2,cns:2,bones:1,urine:2,bile:1}, skat:"Группа Б. Нозоком. вне ОРИТ, P. aeruginosa", warnings:["Нейротоксичность при ↑↑ дозах (судороги, энцефалопатия)","Высокий риск селекции БЛРС"] },
+      { name:"Цефепим/сульбактам", trade:"Сульперацеф", tag:"IV + ИБЛ", tagColor:"#7c3aed", dose:"2–4 г", regime:"2–3 р/сут", route:"В/в (2-3-ч инф.)", max:"Сульб. ≤4 г", excr:"Почки", geb:true, notes:"Продлённая инфузия 2–3 часа", tissue:{lungs:2,cns:2,bones:1,urine:2,bile:1}, skat:"Группа Б-В. 1-я линия тип IIIa (БЛРС без CRE). Нозоком. с ПРВ", warnings:[] },
+    ]},
+  { group:"ЦЕФАЛОСПОРИНЫ V (анти-MRSA)", groupColor:"#0d9488", groupIcon:"V",
+    items:[
+      { name:"Цефтаролин", trade:"Зинфоро", tag:"Анти-MRSA", tagColor:"#0d9488", dose:"0,6 г", regime:"2–3 р/сут", route:"В/в (60-мин инф.)", max:"1,8 г/сут", excr:"64% почки", geb:false, tissue:{lungs:2,cns:0,bones:1,urine:2,bile:1}, skat:"Группа В. ТВП + MRSA, тяж. ИКМТ, при гриппе (S. aureus)", warnings:["Нет антисинегнойной активности!"] },
+      { name:"Цефтобипрол", trade:"Зефтера", tag:"MRSA + P.aer.", tagColor:"#0d9488", dose:"0,5 г", regime:"2–3 р/сут", route:"В/в (60-мин инф.)", max:"1,5 г/сут", excr:"83% почки", geb:false, notes:"Единственный ЦС с активностью vs MRSA + P. aeruginosa одновременно", tissue:{lungs:2,cns:0,bones:1,urine:2,bile:1}, skat:"Группа В. ВП и НП (кроме ВАП) + риск MRSA", warnings:[] },
+      { name:"Цефтолозан/тазобактам", trade:"Зербакса", tag:"Макс. vs P.aer.", tagColor:"#0d9488", dose:"1,5 г", regime:"Каждые 8 ч", route:"В/в (60-мин инф.)", max:"—", excr:"95% почки", geb:false, notes:"Максимальная активность среди ЦС vs P. aeruginosa", tissue:{lungs:2,cns:0,bones:1,urine:2,bile:1}, skat:"Группа В. Полирезист. P. aeruginosa, устойчивая к другим АБ", warnings:["НЕ активен vs БЛРС-продуцентов!","НЕ активен vs карбапенемазопродуцентов!"] },
+    ]},
+  { group:"КАРБАПЕНЕМЫ", groupColor:"#ea580c", groupIcon:"C",
+    items:[
+      { name:"Эртапенем (гр. 1)", trade:"Инванз", tag:"НЕ антисинегн.", tagColor:"#16a34a", dose:"1 г", regime:"1 р/сут", route:"В/в, в/м", max:"1 г/сут", excr:"80% почки", geb:false, notes:"Не действует на P. aeruginosa и Acinetobacter! 1 р/сут — удобен", tissue:{lungs:2,cns:0,bones:1,urine:2,bile:1}, skat:"Группа Б. Карбапенем 1-й линии при сепсисе БЕЗ риска НФГОБ. Не селекционирует полирезист. P. aeruginosa", warnings:["НЕ антисинегнойный!","Не применять в ОРИТ при риске НФГОБ"] },
+      { name:"Имипенем (гр. 2)", trade:"Тиенам", tag:"Антисинегн.", tagColor:"#ea580c", dose:"1 г", regime:"3–4 р/сут", route:"В/в", max:"4 г/сут", excr:"70% почки", geb:true, tissue:{lungs:2,cns:2,bones:1,urine:2,bile:1}, skat:"Группа Б. БЛРС-инф., сепсис, панкреонекроз. Нет полной перекрёстной резистентности с др. карбапенемами", warnings:["Судорожный потенциал! Не 1-й выбор при ЦНС","Не сочетать с метронидазолом"] },
+      { name:"Меропенем (гр. 2)", trade:"Меронем", tag:"Антисинегн.", tagColor:"#ea580c", dose:"1–2 г", regime:"3–4 р/сут", route:"В/в (3-ч инфузия)", max:"6–8 г/сут", excr:"70% почки", geb:true, notes:"3-часовая продлённая инфузия ↑ T>МПК. Возможен при МПК до 8 мг/мл (EUCAST)", tissue:{lungs:2,cns:2,bones:1,urine:2,bile:1}, skat:"Группа Б. Нозоком. ЦНС-инф. (в отл. от имипенема!). При CRE — макс. доза + 2-й АБ", warnings:["При CRE: ответ может быть ↓ даже при чувствительности in vitro (EUCAST 2025)"] },
+      { name:"Дорипенем (гр. 2)", trade:"Дорипрекс", tag:"Антисинегн.", tagColor:"#ea580c", dose:"1 г", regime:"3 р/сут", route:"В/в (4-ч инфузия)", max:"3 г/сут", excr:"70% почки", geb:false, notes:"4-часовая инфузия в инструкции. Макс. стабильность в р-ре", tissue:{lungs:2,cns:1,bones:1,urine:2,bile:1}, skat:"Группа Б. Антисинегнойный карбапенем", warnings:["Противопоказан детям до 18 лет в РФ"] },
+      { name:"Биапенем (гр. 2) ★", trade:"", tag:"★ Стабилен к МБЛ", tagColor:"#dc2626", dose:"0,6 г", regime:"2–3 р/сут", route:"В/в (2-ч инфузия)", max:"Исп.: 1000 мг", excr:"Почки", geb:true, notes:"Наибольшая стабильность к металлокарбапенемазам (NDM, VIM) и OXA-48 среди карбапенемов! 60–84% NDM чувствительны при 1000 мг", tissue:{lungs:2,cns:2,bones:1,urine:2,bile:1}, skat:"Группа Б. Ключевой при МБЛ-инф. Нет международных критериев (EUCAST)", warnings:["Российский критерий R ≥ 2 мкг/мл при 600 мг","Нет EUCAST критериев"] },
+    ]},
+  { group:"МОНОБАКТАМЫ", groupColor:"#16a34a", groupIcon:"M",
+    items:[
+      { name:"Азтреонам", trade:"Азактам", tag:"Монобактам", tagColor:"#16a34a", dose:"2 г", regime:"3 р/сут", route:"В/в (30-мин)", max:"8 г/сут", excr:"70% почки", geb:false, notes:"Только Грам(–)! Стабилен к МБЛ. Азтреонам/авибактам зарег. в РФ авг. 2025", tissue:{lungs:2,cns:1,bones:1,urine:2,bile:1}, skat:"Группа Б. Ключевая роль: + CAZ/AVI при МБЛ-инфекциях", warnings:["Высокая устойчивость нозоком. штаммов"] },
+    ]},
+  { group:"ДРУГИЕ АМП", groupColor:"#555", groupIcon:"+",
+    items:[
+      { name:"Тигециклин", trade:"Тигацил", tag:"Глицилциклин", tagColor:"#6366f1", dose:"100 мг → 50 мг × 2", regime:"Каждые 12 ч", route:"В/в (30–60 мин)", max:"Удвоенная: 100 мг × 2 (CRE)", excr:"59% кишечник", geb:false, tissue:{lungs:1,cns:0,bones:2,urine:0,bile:2}, skat:"Группа Б. Абдомин., ИОХВ, ИКМТ. При CRE — ТОЛЬКО в комбинации!", warnings:["FDA: ↑ летальность vs компараторов","НЕ при бактериемии/сепсисе!","При CRE — только в комбинации"] },
+      { name:"Полимиксин В", trade:"", tag:"Полимиксин", tagColor:"#dc2626", dose:"1,25 мг/кг × 2", regime:"2 р/сут", route:"В/в (1–1,5 ч)", max:"—", excr:"Внепочечный", geb:false, tissue:{lungs:1,cns:0,bones:0,urine:1,bile:0}, skat:"Группа Б-В. При CRE — обязательно в комбинации. Тип IIIb", warnings:["Нефротоксичен!","Резистентность может развиться в процессе терапии","Плазмидные гены резистентности"] },
+      { name:"Колистиметат Na", trade:"Колистин", tag:"Полимиксин E", tagColor:"#dc2626", dose:"4,5 млн МЕ × 2", regime:"2 р/сут", route:"В/в, ингал.", max:"Нагруз. 9 млн МЕ", excr:"Почки", geb:false, notes:"Ингаляционно: 3 млн МЕ × 2 при ВАП. Высокие конц. в моче", tissue:{lungs:1,cns:0,bones:0,urine:2,bile:0}, skat:"Группа Б-В. Ингаляционно при ВАП. Нозоком. ИМП при CRE", warnings:["Нефротоксичность!","Мониторинг функции почек обязателен"] },
+      { name:"Линезолид", trade:"Зивокс", tag:"Оксазолидинон", tagColor:"#d946ef", dose:"600 мг × 2", regime:"2 р/сут", route:"В/в, per os", max:"1200 мг/сут", excr:"30% почки", geb:true, notes:"Биодоступность 100%! Лучше ванко при MRSA-пневмонии, некрот. ИКМТ, ЦНС", tissue:{lungs:2,cns:2,bones:2,urine:1,bile:2}, skat:"Группа Б. Анти-MRSA (кроме ангиогенных и мочевых). При МПК ванко >1", warnings:["Тромбоцитопения при курсе >3 нед!","Серотониновый синдром с СИОЗС!"] },
+      { name:"Тедизолид", trade:"Сивекстро", tag:"Оксазолидинон 2", tagColor:"#d946ef", dose:"200 мг × 1", regime:"1 р/сут", route:"В/в, per os", max:"200 мг/сут", excr:"Печень", geb:false, notes:"Нет лек. взаимодействий (в отл. от линезолида). Курс 6 дней при ИКМТ", tissue:{lungs:2,cns:1,bones:1,urine:1,bile:2}, skat:"Группа Б. MRSA ИКМТ, ИОХВ. Меньший риск тромбоцитопении", warnings:[] },
+      { name:"Ванкомицин", trade:"Ванкоцин", tag:"Гликопептид", tagColor:"#0ea5e9", dose:"1 г × 2 (стандарт)", regime:"Каждые 12 ч", route:"В/в (1–2 ч)", max:"3–4 г/сут", excr:"90% почки", geb:true, notes:"Нагрузочная 25–30 мг/кг → 15–20 мг/кг q8-12h при тяж. MRSA. TDM обязателен!", tissue:{lungs:1,cns:1,bones:1,urine:2,bile:0}, skat:"Группа Б. При MRSA МПК ≤1 мкг/мл. При МПК >1 → телаванцин/линезолид/даптомицин", warnings:["При МПК MRSA >1 мкг/мл — эффективность ↓!","Per os ТОЛЬКО при C. difficile","Red man при быстром введении"] },
+      { name:"Даптомицин", trade:"Кубицин", tag:"Липопептид", tagColor:"#f59e0b", dose:"4–6 мг/кг × 1", regime:"1 р/сут", route:"В/в (30 мин)", max:"Лит.: 8–10 мг/кг", excr:"78% почки", geb:false, notes:"4 мг/кг — ИКМТ. 6 мг/кг — бактериемия, эндокардит. 8–10 мг/кг — ангиогенные (off-label)", tissue:{lungs:0,cns:0,bones:1,urine:2,bile:0}, skat:"Группа Б. 1-й выбор при ангиогенных MRSA (бактериемия, катетер, эндокардит)", warnings:["⛔ ПРОТИВОПОКАЗАН ПРИ ПНЕВМОНИИ!","Контроль КФК еженедельно"] },
+      { name:"Фосфомицин (в/в)", trade:"", tag:"Прочие", tagColor:"#555", dose:"3–4 г 2–3 р/сут", regime:"2–3 р/сут", route:"В/в", max:"16–24 г/сут (CRE)", excr:"90% почки", geb:false, notes:"При CRE: 16–24 г/сут (МПК 16-32 мг/л). Только в комбинации!", tissue:{lungs:1,cns:1,bones:1,urine:2,bile:1}, skat:"Группа Б. В комбинации при CRE. Per os только при неосложн. цистите", warnings:["Только в комбинации при CRE!","Per os ≠ для стационара"] },
+      { name:"Ко-тримоксазол", trade:"Бисептол", tag:"Сульфаниламид", tagColor:"#555", dose:"960 мг × 2–3", regime:"2–3 р/сут", route:"В/в, per os", max:"PCP: 15–20 мг/кг/сут", excr:"Почки", geb:true, tissue:{lungs:2,cns:2,bones:1,urine:2,bile:1}, skat:"Группа Б. Пневмоцистоз, S. maltophilia, Nocardia", warnings:["Высокая устойчивость S. pneumoniae и E. coli"] },
+      { name:"Рифампицин", trade:"", tag:"Рифамицин", tagColor:"#ea580c", dose:"300–450 мг × 2", regime:"2 р/сут", route:"В/в, per os", max:"900 мг/сут", excr:"Печень", geb:true, notes:"ТОЛЬКО в комбинации! Мощный индуктор CYP450", tissue:{lungs:2,cns:2,bones:2,urine:1,bile:2}, skat:"Группа Б. Только комбинир. терапия MRSA: эндокардит, менингит, остеомиелит", warnings:["НИКОГДА в монотерапии!","Множественные лек. взаимодействия (CYP450)"] },
+    ]},
+];
+
+const SITES = [
+  { site:"Сепсис по типам СКАТ", emoji:"🩸", drugs:"Тип I: ЦС III-IV, ФХ. Тип II: ЦЕФ/сульб, ПИП/ТАЗ, эртапенем. Тип IIIa: карбапенем 2 гр. Тип IIIb: полимиксин + тигециклин + CAZ/AVI", note:"Карбапенемы 2 группы = биапенем, дорипенем, имипенем, меропенем. Эртапенем — 1-я линия без риска НФГОБ" },
+  { site:"Нозокомиальная пневмония / ВАП", emoji:"🏥", drugs:"IIIa: ЦЕФ/сульб, ЦЕФоп/сульб, ПИП/ТАЗ, карбапенем 2 гр. IIIb: полимиксин/тигециклин + CAZ/AVI ± азтреонам", note:"При MRSA: + ванко (МПК ≤1) / линезолид (пневмония!) / цефтобипрол. Даптомицин НЕЛЬЗЯ при пневмонии!" },
+  { site:"Внебольничная пневмония", emoji:"🫁", drugs:"Нетяж.: амоксициллин, цефотаксим, цефтриаксон. Тяж. (ОРИТ): цефтаролин + макролид, цефтобипрол + макролид", note:"При типе II: цефтриаксон 4 г/сут. При гриппе: цефтаролин (риск S. aureus)" },
+  { site:"Менингит / ЦНС", emoji:"🧠", drugs:"Меропенем 2 г × 3-4, цефтриаксон, цефотаксим, цефепим, линезолид, биапенем", note:"Имипенем — риск судорог, НЕ 1-й выбор! Биапенем проникает через ГЭБ" },
+  { site:"Остеомиелит / имплант-инфекция", emoji:"🦴", drugs:"Линезолид, ванко, даптомицин, рифампицин (комбинация), цефтриаксон", note:"Курс ≥14 сут (S. aureus с бактериемией). Ответ к 5-7 дню" },
+  { site:"Инф. кожи и мягких тканей", emoji:"🩹", drugs:"Даптомицин 4 мг/кг, линезолид, тедизолид (6 дней), ванко, цефтаролин", note:"Тедизолид: 200 мг × 1 р/сут, 6 дней — нет тромбоцитопении" },
+  { site:"ИМП / уросепсис", emoji:"💧", drugs:"Тип I: ЦС III, ФХ. Тип II: эртапенем, ЦЕФ/сульб, фосфомицин. IIIb: CAZ/AVI, колистин", note:"Фосфомицин в/в при БЛРС и CRE. Per os — только неосложн. цистит" },
+  { site:"Абдоминальные инфекции", emoji:"🟢", drugs:"Тип I: ЦС III + метронидазол. Тип II: ПИП/ТАЗ, эртапенем. IIIa: карбапенем 2 гр.", note:"Метронидазол НЕ нужен с карбапенемами и ИЗП!" },
+  { site:"P. aeruginosa", emoji:"🦠", drugs:"Цефтолозан/тазоб. (макс.), цефтазидим, цефтобипрол, цефоперазон, цефепим, меропенем, дорипенем, имипенем, биапенем, азтреонам, полимиксин", note:"Эртапенем НЕ активен!" },
+  { site:"MRSA", emoji:"🔴", drugs:"Ванкомицин (МПК ≤1), линезолид, тедизолид, даптомицин, цефтаролин, цефтобипрол", note:"Линезолид > ванко при пневмонии, ЦНС, некрот. ИКМТ. Даптомицин — ангиогенные. Прочие β-лактамы НЕ работают!" },
+  { site:"CRE (карбапенемаз. энтеробактерии)", emoji:"⚠", drugs:"CAZ/AVI (KPC, OXA-48). CAZ/AVI + азтреонам (NDM). Полимиксин + тигециклин + карбапенем 2 гр. Биапенем (NDM)", note:"Комбинация 2-3 АБ → наименьшая летальность. Монотерапия CAZ/AVI — только KPC/OXA-48" },
+  { site:"C. difficile колит", emoji:"💊", drugs:"Ванкомицин per os 250-500 мг × 4", note:"Только per os! В/в ванко НЕ работает" },
+  { site:"Эндокардит", emoji:"❤", drugs:"Даптомицин 6 мг/кг (MRSA), ванко + рифампицин, цефтаролин", note:"Даптомицин до 8-10 мг/кг при ангиогенных (off-label). Курс 4-6 нед." },
+  { site:"Хир. профилактика", emoji:"🔪", drugs:"Цефазолин 2 г за 30 мин до разреза. Толстая кишка: + метронидазол", note:"Однократно! Пролонгирование >24 ч — нерационально (СКАТ)" },
+];
+
+const STRATS = [
+  { type:"I", desc:"Внебольничная без ФР БЛРС", criteria:"Нет госпитализаций >2 дней и АБТ в последние 3 мес.", abx:"ИЗП, ЦС III-IV, ФХ", color:"#22c55e" },
+  { type:"II", desc:"Внебольничная + ФР БЛРС/резист. пневмококк", criteria:"Госпитализация ≥2 дней или АБТ в последние 3 мес., гемодиализ, учреждения долговременного ухода", abx:"ЦЕФ/сульб, ЦОТ/сульб, ПИП/ТАЗ, эртапенем. 2-я линия: карбапенем 2 гр.", color:"#eab308" },
+  { type:"IIIa", desc:"Нозоком. + БЛРС, без CRE", criteria:"В стационаре вне ОРИТ ≤10 дней или ОРИТ ≤5 дней, без предшествующей АБТ карбапенемами", abx:"ЦЕФ/сульб, ЦЕФоп/сульб, ПИП/ТАЗ. Карбапенемы 2 группы", color:"#f97316" },
+  { type:"IIIb", desc:"Нозоком. + риск CRE", criteria:"Предшеств. карбапенемы, высокий Carb-R в отд., ≥2 госп. за 12 мес., колонизация CRE, ОРИТ ≥5 д.", abx:"Полимиксин + тигециклин. CAZ/AVI ± азтреонам. Карбапенем 2 гр. + колистин. Биапенем при NDM", color:"#ef4444" },
+  { type:"IV", desc:"IIIb + инвазивный кандидоз", criteria:"Лихорадка >48-96 ч на адекватной АБТ, колонизация Candida ≥2 локусов, ПП, ГКС, лапаротомия", abx:"Всё выше + эхинокандин или флуконазол", color:"#7c3aed" },
+];
+
+const PRINCIPLES = [
+  "Старт АБТ при сепсисе: ≤3 ч (шок ≤1 ч) от диагноза",
+  "Деэскалация после посева (48-72 ч)",
+  "Продлённые инфузии β-лактамов при тяж. инф.",
+  "Длительность АБТ: 7-8 сут (санированный очаг)",
+  "S. aureus с бактериемией: ≥14 сут",
+  "P. aeruginosa НПивл: 10-14 сут",
+  "ПКТ <0,5 нг/мл или ↓90% от пика → отмена",
+  "Метронидазол + карбапенем/ИЗП = нерационально!",
+  "Хир. профилактика: однократно за 30 мин до разреза",
+  "Карбапенемы 2 гр.: биапенем, дорипенем, имипенем, меропенем",
+  "Биапенем — наиболее стабилен к МБЛ (NDM, VIM) и OXA-48",
+  "Азтреонам/авибактам зарег. в РФ (авг. 2025)",
+  "EUCAST 2025: при карбапенемазах ответ может быть ↓ in vitro",
+];
+
+// ══════════ GENES DATA ══════════
+const GENES = [
+  {
+    gene: "KPC",
+    fullName: "Klebsiella pneumoniae carbapenemase",
+    cls: "A (сериновая)",
+    color: "#ea580c",
+    emoji: "🟠",
+    desc: "Наиболее частая карбапенемаза в мире. Гидролизует ВСЕ β-лактамы включая карбапенемы. Ген на плазмиде — легко передаётся между видами.",
+    organisms: "K. pneumoniae (основной), E. coli, Enterobacter, P. aeruginosa (редко)",
+    resistance: "Все пенициллины, цефалоспорины, карбапенемы. Устойчивость к ингибиторам: клавуланат, тазобактам — НЕ эффективны!",
+    sensitive: "Авибактам (ингибирует KPC!), полимиксины, тигециклин, фосфомицин, аминогликозиды (если чувствительны)",
+    therapy: [
+      "1-я линия: Цефтазидим/авибактам 2,5 г каж. 8 ч (2-ч инфузия) — МОНОТЕРАПИЯ возможна",
+      "Альтернатива: Меропенем (макс. доза, 3-ч инф.) + полимиксин В или колистин",
+      "При тяж. сепсисе/шоке: CAZ/AVI + меропенем (3-ч инф.) — двойная комбинация",
+      "Тигециклин 100 мг × 2 (удвоенная доза) — при абдомин., ИКМТ (НЕ при бактериемии!)",
+      "Фосфомицин в/в 16-24 г/сут — только в комбинации",
+    ],
+    algorithm: "KPC → CAZ/AVI в монотерапии или в комбинации при тяж. течении. Деэскалация возможна при стабилизации.",
+    skatNote: "СКАТ 2025: CAZ/AVI — единственный зарег. в РФ препарат с доказанной эффективностью при KPC. Монотерапия возможна при неосложн. течении. При сепсисе/шоке — комбинация.",
+    warning: "Внимание: >200 вариантов мутантных KPC с устойчивостью к CAZ/AVI! При неэффективности — консультация клинического фармаколога.",
+  },
+  {
+    gene: "OXA-48",
+    fullName: "Oxacillinase-48",
+    cls: "D (сериновая)",
+    color: "#eab308",
+    emoji: "🟡",
+    desc: "Коварная карбапенемаза: слабо гидролизует карбапенемы, но МПК часто на грани (1-4 мг/л). Может быть «скрытой» — in vitro чувствительны, но in vivo ответ снижен!",
+    organisms: "K. pneumoniae (основной), E. coli, Enterobacter, Citrobacter",
+    resistance: "Карбапенемы (слабый гидролиз, но клинически значимый!). Часто ко-продукция с БЛРС → устойчивость ко всем ЦС. НЕ гидролизует цефтазидим без БЛРС.",
+    sensitive: "Авибактам (ингибирует OXA-48!), полимиксины, тигециклин, фосфомицин, аминогликозиды",
+    therapy: [
+      "1-я линия: Цефтазидим/авибактам 2,5 г каж. 8 ч (2-ч инфузия) — МОНОТЕРАПИЯ возможна",
+      "Альтернатива: Меропенем (макс. доза, 3-ч инф.) — при МПК ≤8 (EUCAST), ОБЯЗАТЕЛЬНО с 2-м АБ",
+      "Полимиксин В 1,25 мг/кг × 2 + тигециклин 100 мг × 2 (удвоенная)",
+      "Фосфомицин в/в — только в комбинации",
+    ],
+    algorithm: "OXA-48 → CAZ/AVI в монотерапии или комбинации. Внимание: МПК карбапенемов может быть формально «чувствительной» — всё равно использовать CAZ/AVI!",
+    skatNote: "СКАТ 2025: OXA-48 — «скрытая» карбапенемаза. EUCAST 2025: при обнаружении гена ожидать сниженный клинический ответ на карбапенемы даже при формальной чувствительности in vitro.",
+    warning: "Рутинные тесты на чувствительность могут НЕ выявить устойчивость! ПЦР-детекция гена — обязательна.",
+  },
+  {
+    gene: "NDM",
+    fullName: "New Delhi metallo-β-lactamase",
+    cls: "B (металло-β-лактамаза, МБЛ)",
+    color: "#dc2626",
+    emoji: "🔴",
+    desc: "Самая опасная карбапенемаза. Гидролизует ВСЕ β-лактамы. Авибактам НЕ ингибирует МБЛ! Ген на мобильных плазмидах — быстрое распространение.",
+    organisms: "K. pneumoniae, E. coli, Enterobacter, Acinetobacter, P. aeruginosa (редко)",
+    resistance: "ВСЕ пенициллины, цефалоспорины, карбапенемы. CAZ/AVI в монотерапии НЕ эффективен!",
+    sensitive: "Азтреонам (стабилен к МБЛ!), биапенем (наиболее стабильный карбапенем), полимиксины, тигециклин, фосфомицин",
+    therapy: [
+      "1-я линия: CAZ/AVI + АЗТРЕОНАМ 2 г × 3 — ключевая комбинация! Цефтазидим = «баласт», авибактам защищает азтреонам",
+      "Альтернатива: Азтреонам/авибактам (зарег. в РФ авг. 2025) — когда доступен",
+      "Биапенем 0,6-1 г × 2-3 (2-ч инфузия) — 60-84% NDM-продуцентов чувствительны при 1000 мг",
+      "Полимиксин В + тигециклин 100 мг × 2 (удвоенная) + меропенем макс. доза (если МПК ≤8)",
+      "Фосфомицин в/в 16-24 г/сут — только в комбинации",
+    ],
+    algorithm: "NDM → CAZ/AVI + АЗТРЕОНАМ (1-я линия). Или биапенем. Или полимиксин + тигециклин + карбапенем. НИКОГДА CAZ/AVI в монотерапии!",
+    skatNote: "СКАТ 2025: при NDM цефтазидим в составе CAZ/AVI не работает — он лишь «баласт» для доставки авибактама, который защищает азтреонам от сопутствующих серин-β-лактамаз. Биапенем — наиболее стабилен к NDM среди карбапенемов.",
+    warning: "⛔ CAZ/AVI в МОНОТЕРАПИИ при NDM — ОШИБКА! Обязательно + азтреонам или замена на биапенем/полимиксин.",
+  },
+  {
+    gene: "VIM",
+    fullName: "Verona integron-encoded MBL",
+    cls: "B (металло-β-лактамаза, МБЛ)",
+    color: "#7c3aed",
+    emoji: "🟣",
+    desc: "МБЛ, часто у P. aeruginosa и Enterobacteriaceae. Ген на интегронах — может передаваться горизонтально. Гидролизует все β-лактамы кроме азтреонама.",
+    organisms: "P. aeruginosa (часто!), K. pneumoniae, Enterobacter, E. coli",
+    resistance: "Все пенициллины, цефалоспорины, карбапенемы. CAZ/AVI НЕ эффективен в монотерапии!",
+    sensitive: "Азтреонам (стабилен к МБЛ!), биапенем, полимиксины, фосфомицин",
+    therapy: [
+      "1-я линия: CAZ/AVI + АЗТРЕОНАМ — аналогично NDM",
+      "Биапенем 0,6-1 г × 2-3 (2-ч инфузия) — стабилен к VIM",
+      "Полимиксин В + азтреонам 2 г × 3-4",
+      "При P. aeruginosa: цефтолозан/тазобактам может сохранять активность (проверить МПК!)",
+      "Фосфомицин в/в — в комбинации",
+    ],
+    algorithm: "VIM → CAZ/AVI + азтреонам или биапенем. При P. aeruginosa — проверить цефтолозан/тазобактам.",
+    skatNote: "СКАТ 2025: VIM — вторая по частоте МБЛ. Алгоритм аналогичен NDM. Биапенем наиболее стабилен.",
+    warning: "У P. aeruginosa с VIM — крайне ограниченные опции. Полимиксин часто единственный активный.",
+  },
+  {
+    gene: "IMP",
+    fullName: "Imipenemase",
+    cls: "B (металло-β-лактамаза, МБЛ)",
+    color: "#0ea5e9",
+    emoji: "🔵",
+    desc: "МБЛ, первоначально описана в Японии. Реже встречается в РФ. Гидролизует все β-лактамы кроме азтреонама. Чаще у P. aeruginosa и Acinetobacter.",
+    organisms: "P. aeruginosa, Acinetobacter, K. pneumoniae, Enterobacter",
+    resistance: "Все пенициллины, цефалоспорины, карбапенемы. CAZ/AVI НЕ эффективен в монотерапии!",
+    sensitive: "Азтреонам, биапенем, полимиксины, фосфомицин",
+    therapy: [
+      "1-я линия: CAZ/AVI + АЗТРЕОНАМ — аналогично NDM/VIM",
+      "Биапенем 0,6-1 г × 2-3 (2-ч инфузия)",
+      "Полимиксин В + азтреонам",
+      "Фосфомицин в/в — в комбинации",
+    ],
+    algorithm: "IMP → CAZ/AVI + азтреонам или биапенем. Алгоритм аналогичен NDM/VIM.",
+    skatNote: "СКАТ 2025: IMP — редкая МБЛ в РФ. Терапевтические опции аналогичны NDM/VIM.",
+    warning: "Редкость IMP не снижает опасность — те же ограничения лечения, что при NDM.",
+  },
+];
+
+const GENE_COMBOS = [
+  { combo: "KPC + OXA-48", action: "CAZ/AVI — ингибирует обе! Монотерапия возможна. При тяж. — + полимиксин или тигециклин", color: "#ea580c" },
+  { combo: "KPC + NDM (или VIM/IMP)", action: "CAZ/AVI + АЗТРЕОНАМ обязательно! Авибактам vs KPC, азтреонам стабилен к МБЛ. Альтернатива: полимиксин + тигециклин + биапенем", color: "#dc2626" },
+  { combo: "NDM + OXA-48", action: "CAZ/AVI + АЗТРЕОНАМ. Авибактам vs OXA-48, азтреонам стабилен к NDM. Или: биапенем + полимиксин", color: "#dc2626" },
+  { combo: "Все отрицательно, но карбапенем R", action: "Подозрение на неизвестную карбапенемазу или утрату порина + AmpC/БЛРС. Повторить ПЦР-панель. Рассмотреть: меропенем макс. доза (3-ч инф.) + 2-й АБ", color: "#6366f1" },
+];
+
+// ══════════ EMPIRIC THERAPY DATA (СКАТ 2025, Приложения 2-4) ══════════
+const EMPIRIC = [
+  { loc: "Внебольничная пневмония", emoji: "🫁", types: [
+    { type: "I", color: "#22c55e", drugs: "Нетяж.: амоксициллин, ампициллин/сульб, амокси/клав, цефотаксим, цефтриаксон, цефодизим\nТяж. (ОРИТ): цефотаксим + макролид, цефтриаксон + макролид, левофлоксацин, моксифлоксацин", note: "Макролид добавляют при тяж. течении для атипичных возбудителей" },
+    { type: "II", color: "#eab308", drugs: "Нетяж.: цефотаксим ±сульб, цефтаролин, цефтобипрол, цефтриаксон 4 г/сут, цефепим ±сульб, тигециклин\nТяж.: цефтаролин + макролид, цефтобипрол + макролид, респ. ФХ ± β-лактам", note: "Цефтаролин/цефтобипрол — при подозрении на MRSA или резист. пневмококк" },
+    { type: "IIIa–IIIb–IV", color: "#94a3b8", drugs: "—", note: "ВП не бывает нозокомиальной по определению. Если >48 ч в стационаре → см. НП" },
+  ]},
+  { loc: "Нозокомиальная пневмония / ВАП", emoji: "🏥", types: [
+    { type: "I–II", color: "#94a3b8", drugs: "—", note: "Нозоком. пневмония = тип IIIa и выше" },
+    { type: "IIIa", color: "#f97316", drugs: "Цефепим/сульб, цефоперазон/сульб, ПИП/ТАЗ, карбапенем 2 гр. (биапенем, дорипенем, имипенем, меропенем)\n+ При риске MRSA: ванкомицин (МПК ≤1), линезолид, цефтобипрол, цефтаролин", note: "Продлённые инфузии β-лактамов! Линезолид > ванко при MRSA-пневмонии" },
+    { type: "IIIb", color: "#ef4444", drugs: "Полимиксин/колистин + тигециклин, CAZ/AVI ± азтреонам, карбапенем 2 гр. + колистин ± тигециклин\n+ При риске MRSA: линезолид (1-й выбор), ванко, даптомицин НЕЛЬЗЯ!", note: "ДАПТОМИЦИН ПРОТИВОПОКАЗАН при пневмонии! Колистин ингал. 3 млн МЕ × 2 при ВАП" },
+    { type: "IV", color: "#7c3aed", drugs: "Всё выше + эхинокандин (анидулафунгин, каспофунгин) или флуконазол", note: "При сепсисе/предшеств. азолах → эхинокандин. Стабильный, не получал азолы → флуконазол" },
+  ]},
+  { loc: "Сепсис (неустановленный очаг)", emoji: "🩸", types: [
+    { type: "I", color: "#22c55e", drugs: "ЦС I (ИКМТ, ангиогенные) или ЦС III-IV (бронхолёг., урогенит., абдомин.) ±метронидазол\nИЗП (амокси/клав, ампициллин/сульб), ФХ", note: "Выбор зависит от предполагаемой локализации первичного очага" },
+    { type: "II", color: "#eab308", drugs: "1 линия: ЦЕФ/сульб, цефотаксим/сульб, ПИП/ТАЗ, эртапенем, фосфомицин (уросепсис)\n2 линия или шок: карбапенем 2 гр.", note: "Эртапенем — 1-я линия при сепсисе без риска НФГОБ" },
+    { type: "IIIa", color: "#f97316", drugs: "ЦЕФ/сульб, цефоперазон/сульб, ПИП/ТАЗ, карбапенем 2 гр.\nФосфомицин (ИМП), тигециклин (абдомин., ИКМТ, ИОХВ)", note: "При риске MRSA: + ванко/линезолид/даптомицин/цефтаролин/цефтобипрол" },
+    { type: "IIIb", color: "#ef4444", drugs: "Полимиксин/колистин + тигециклин, CAZ/AVI ± азтреонам, карбапенем 2 гр. + колистин ± тигециклин\nСульбактам (при Acinetobacter)", note: "Биапенем — наиб. стабилен к МБЛ среди карбапенемов. Консультация кл. фармаколога!" },
+    { type: "IV", color: "#7c3aed", drugs: "Всё IIIb + антифунгальные: эхинокандин (сепсис) или флуконазол (стабильный)", note: "Оценить по шкале Candida score. Колонизация ≥2 локусов + ФР → старт антимикотиков" },
+  ]},
+  { loc: "ИМП / уросепсис", emoji: "💧", types: [
+    { type: "I", color: "#22c55e", drugs: "ЦС III (цефотаксим, цефтриаксон), ФХ (ципрофлоксацин, левофлоксацин)\nНеосложн. цистит: фосфомицин per os, нитрофурантоин", note: "" },
+    { type: "II", color: "#eab308", drugs: "Эртапенем, ЦЕФ/сульб, цефотаксим/сульб, ПИП/ТАЗ, фосфомицин в/в\n2 линия: карбапенем 2 гр.", note: "Фосфомицин per os — только неосложн. цистит, НЕ пиелонефрит!" },
+    { type: "IIIa", color: "#f97316", drugs: "ЦЕФ/сульб, цефоперазон/сульб, ПИП/ТАЗ, карбапенем 2 гр.\nФосфомицин в/в", note: "" },
+    { type: "IIIb", color: "#ef4444", drugs: "CAZ/AVI, полимиксин/колистин, карбапенем 2 гр. + колистин\nФосфомицин в/в до 16-24 г/сут (комбинация!)", note: "Колистин хорошо в мочу. Тигециклин — НЕ при ИМП (плохо в мочу)" },
+  ]},
+  { loc: "Абдоминальные инфекции", emoji: "🟢", types: [
+    { type: "I", color: "#22c55e", drugs: "Амокси/клав, ампициллин/сульб\nЦС III + метронидазол (цефотаксим, цефтриаксон)\nМоксифлоксацин", note: "Метронидазол нужен с ЦС, НЕ нужен с ИЗП и карбапенемами" },
+    { type: "II", color: "#eab308", drugs: "ПИП/ТАЗ, эртапенем, тигециклин\nЦефотаксим/сульб, ЦЕФ/сульб\n2 линия: карбапенем 2 гр.", note: "Тигециклин одобрен при интраабдоминальных инф." },
+    { type: "IIIa", color: "#f97316", drugs: "Карбапенем 2 гр. (имипенем, меропенем, дорипенем, биапенем)\nЦЕФ/сульб, цефоперазон/сульб, ПИП/ТАЗ\nТигециклин", note: "Метронидазол с карбапенемами/ИЗП — нерационально!" },
+    { type: "IIIb", color: "#ef4444", drugs: "Полимиксин + тигециклин (100 мг × 2), CAZ/AVI ± азтреонам\nКарбапенем 2 гр. + колистин ± тигециклин", note: "Тигециклин в удвоенной дозе при CRE — требуется ВК" },
+  ]},
+  { loc: "ИКМТ / ИОХВ", emoji: "🩹", types: [
+    { type: "I", color: "#22c55e", drugs: "Амокси/клав, ампициллин/сульб, ЦС I-II (цефазолин)\nПри подозрении на MRSA: ванкомицин, линезолид, клиндамицин", note: "" },
+    { type: "II", color: "#eab308", drugs: "ЦЕФ/сульб, ПИП/ТАЗ, эртапенем\nПри MRSA: даптомицин 4 мг/кг, тедизолид 200 мг × 1 (6 дней), цефтаролин", note: "Тедизолид — удобный 6-дневный курс" },
+    { type: "IIIa", color: "#f97316", drugs: "Карбапенем 2 гр., ЦЕФ/сульб, цефоперазон/сульб\nПри MRSA: линезолид, даптомицин, цефтаролин\nТигециклин", note: "" },
+    { type: "IIIb", color: "#ef4444", drugs: "Полимиксин + тигециклин (100 мг × 2)\nCAZ/AVI ± азтреонам\nПри MRSA: линезолид, даптомицин, тедизолид", note: "Даптомицин — при ангиогенных + ИКМТ" },
+  ]},
+  { loc: "Менингит / ЦНС", emoji: "🧠", types: [
+    { type: "I", color: "#22c55e", drugs: "Цефтриаксон 2 г × 2, цефотаксим 2 г × 4-6\n+ Ампициллин (при подозрении на Listeria — возраст >50, иммунодефицит)", note: "" },
+    { type: "II", color: "#eab308", drugs: "Меропенем 2 г × 3 (3-ч инфузия)\n+ Ампициллин (при риске Listeria)\n+ Линезолид (при MRSA)", note: "Имипенем — НЕ при менингите (судороги)!" },
+    { type: "IIIa–IIIb", color: "#ef4444", drugs: "Меропенем 2 г × 3-4 (макс. доза, 3-ч инф.)\nБиапенем (проникает через ГЭБ)\nЛинезолид (при MRSA)\nИнтратекальное введение: полимиксин, ванкомицин, амикацин", note: "Биапенем — альтернатива при МБЛ + менингит. Консультация нейрохирурга" },
+  ]},
+  { loc: "Эндокардит", emoji: "❤", types: [
+    { type: "I–II", color: "#22c55e", drugs: "MSSA: оксациллин + гентамицин ± рифампицин (протезные клапаны)\nMRSA: даптомицин 6 мг/кг (до 8-10 мг/кг), ванкомицин + рифампицин + гентамицин", note: "Даптомицин — 1-й выбор при MRSA эндокардите (СКАТ 2025)" },
+    { type: "IIIa–IIIb", color: "#ef4444", drugs: "Грам(–): карбапенем 2 гр.\nPRSA: даптомицин 8-10 мг/кг (off-label, треб. ВК)\nCRE: CAZ/AVI ± азтреонам + полимиксин", note: "Курс 4-6 нед. Контроль ЭхоКГ" },
+  ]},
+  { loc: "Хир. профилактика", emoji: "🔪", types: [
+    { type: "Стандарт", color: "#22c55e", drugs: "Цефазолин 2 г в/в за 30-60 мин до разреза (однократно!)\nПри β-лактам аллергии: ванкомицин или клиндамицин", note: "Повторная доза: при операции >3 ч или кровопотере >1500 мл" },
+    { type: "Колоректальная", color: "#eab308", drugs: "Цефазолин 2 г + метронидазол 500 мг", note: "Только за 30 мин до разреза. Пролонгирование >24 ч — нерационально!" },
+    { type: "Кардиохирургия", color: "#f97316", drugs: "Цефазолин 2 г или цефуроксим 1,5 г\nПри высоком MRSA: ванкомицин 15 мг/кг (за 1-2 ч до разреза)", note: "" },
+    { type: "Нейрохирургия", color: "#f97316", drugs: "Цефазолин 2 г или цефтриаксон 2 г\nПри риске MRSA: + ванкомицин", note: "" },
+  ]},
+];
+
+// ══════════ INTERACTIONS DATA ══════════
+const INTERACTIONS = [
+  // ── Критические ──
+  { drug1: "Ванкомицин", drug2: "Аминогликозиды", severity: "critical", sev_label: "Опасно", color: "#dc2626", effect: "Синергия нефротоксичности и ототоксичности! Риск ОПП увеличивается в 2-3 раза. Мониторинг креатинина ежедневно, целевой уровень ванко AUC/MIC. По возможности избегать комбинации.", action: "Мониторинг СКФ ежедневно. TDM ванкомицина. Рассмотреть замену аминогликозида" },
+  { drug1: "Линезолид", drug2: "СИОЗС / СИОЗСН", severity: "critical", sev_label: "Опасно", color: "#dc2626", effect: "Серотониновый синдром! Линезолид — обратимый ингибитор МАО. Гиперпирексия, ригидность, миоклонус, вегетативная нестабильность, делирий. Может быть фатальным.", action: "Противопоказана комбинация! Отменить СИОЗС за 2 нед. или использовать другой анти-MRSA АБ" },
+  { drug1: "Линезолид", drug2: "Адреналин / допамин", severity: "important", sev_label: "Важно", color: "#ea580c", effect: "Ингибирование МАО → усиление прессорного эффекта катехоламинов. Риск гипертонического криза. Возможен старт линезолида на фоне вазопрессоров, но требуется тщательный мониторинг АД.", action: "Мониторинг АД. Титровать вазопрессоры осторожнее" },
+  { drug1: "Даптомицин", drug2: "Статины", severity: "critical", sev_label: "Опасно", color: "#dc2626", effect: "Аддитивный риск рабдомиолиза! Оба препарата могут вызывать миопатию и повышение КФК. Совместное применение значительно увеличивает риск.", action: "Приостановить статины на время терапии даптомицином. КФК 1 р/нед" },
+  { drug1: "Рифампицин", drug2: "Варфарин / НОАК", severity: "critical", sev_label: "Опасно", color: "#dc2626", effect: "Мощная индукция CYP3A4/2C9 → резкое снижение антикоагулянтного эффекта. Риск тромбозов. Эффект сохраняется 2 нед. после отмены рифампицина.", action: "Замена антикоагулянта или рифампицина. Если неизбежно — мониторинг МНО каждые 2-3 дня" },
+  { drug1: "Рифампицин", drug2: "ГКС (дексаметазон, преднизолон)", severity: "important", sev_label: "Важно", color: "#ea580c", effect: "Индукция CYP3A4 → ↓ концентрации ГКС на 50-70%. Потеря эффекта, в т.ч. противоотёчного при менингите.", action: "Увеличить дозу ГКС в 2 раза или заменить рифампицин" },
+  { drug1: "Рифампицин", drug2: "Циклоспорин / такролимус", severity: "critical", sev_label: "Опасно", color: "#dc2626", effect: "Индукция CYP3A4 → резкое ↓ уровня иммуносупрессоров. Криз отторжения трансплантата!", action: "Категорически избегать! Альтернатива рифампицину" },
+  { drug1: "Рифампицин", drug2: "Линезолид", severity: "important", sev_label: "Важно", color: "#ea580c", effect: "Рифампицин ↓ концентрации линезолида на 20-30% (индукция P-gp). Снижение эффективности, особенно при пограничных МПК.", action: "Увеличить дозу линезолида или заменить рифампицин" },
+  // ── Важные ──
+  { drug1: "Имипенем", drug2: "Метронидазол", severity: "warning", sev_label: "Нерационально", color: "#eab308", effect: "Все карбапенемы и ИЗП активны vs анаэробов! Добавление метронидазола — нерационально, увеличивает токсичность без дополнительного эффекта.", action: "Отменить метронидазол при назначении карбапенема или ИЗП (СКАТ 2025)" },
+  { drug1: "Меропенем", drug2: "Метронидазол", severity: "warning", sev_label: "Нерационально", color: "#eab308", effect: "Аналогично имипенему — нерациональная комбинация. Меропенем сам активен vs анаэробов.", action: "Отменить метронидазол" },
+  { drug1: "ПИП/ТАЗ", drug2: "Метронидазол", severity: "warning", sev_label: "Нерационально", color: "#eab308", effect: "Пиперациллин/тазобактам активен vs анаэробов. Метронидазол не добавляет эффективности.", action: "Отменить метронидазол" },
+  { drug1: "Амокси/клав", drug2: "Метронидазол", severity: "warning", sev_label: "Нерационально", color: "#eab308", effect: "Амоксициллин/клавуланат активен vs анаэробов.", action: "Отменить метронидазол" },
+  { drug1: "Ванкомицин", drug2: "Пиперациллин/тазобактам", severity: "important", sev_label: "Важно", color: "#ea580c", effect: "↑ риск ОПП (ΔСКФ) на 30-40% по сравнению с ванко + другой β-лактам. Механизм не до конца ясен (интерстициальный нефрит?).", action: "Предпочесть ванко + цефепим или ванко + меропенем. Мониторинг СКФ" },
+  { drug1: "Полимиксин В", drug2: "Колистиметат Na", severity: "warning", sev_label: "Нерационально", color: "#eab308", effect: "Два полимиксина — нерациональная дупликация. Одинаковый механизм действия.", action: "Выбрать один: полимиксин В (меньше нефротоксичен) или колистин (если ингаляционно)" },
+  { drug1: "Аминогликозиды", drug2: "Петлевые диуретики", severity: "important", sev_label: "Важно", color: "#ea580c", effect: "Синергия ототоксичности (фуросемид + гентамицин/амикацин). Риск необратимой потери слуха.", action: "Мониторинг аудиометрии. По возможности заменить диуретик" },
+  { drug1: "Ко-тримоксазол", drug2: "Метотрексат", severity: "critical", sev_label: "Опасно", color: "#dc2626", effect: "Оба препарата — антагонисты фолата. Аддитивная гематотоксичность. Панцитопения, агранулоцитоз.", action: "Избегать комбинации! Альтернатива ко-тримоксазолу" },
+  { drug1: "ФХ (ципро/лево)", drug2: "QT-удлиняющие", severity: "important", sev_label: "Важно", color: "#ea580c", effect: "ФХ удлиняют QT. С амиодароном, ондансетроном, галоперидолом — риск torsades de pointes.", action: "ЭКГ мониторинг. При QTc >500 мс — замена ФХ. Избегать комбинации ≥2 QT-удлинителей" },
+  { drug1: "Даптомицин", drug2: "Сурфактант (лёгкие)", severity: "critical", sev_label: "⛔ ЗАПРЕТ", color: "#dc2626", effect: "Даптомицин инактивируется сурфактантом лёгких → полная потеря антибактериальной активности в лёгочной ткани. ПРОТИВОПОКАЗАН при пневмонии!", action: "НИКОГДА не назначать даптомицин при пневмонии! Замена: линезолид, ванкомицин, цефтаролин" },
+  { drug1: "β-лактамы", drug2: "Аминогликозиды (в одном р-ре)", severity: "important", sev_label: "Важно", color: "#ea580c", effect: "Фармацевтическая несовместимость! В одном шприце/инфузии — взаимная инактивация. Особенно ПИП/ТАЗ + гентамицин.", action: "Вводить отдельно с интервалом. Промывка линии между введениями" },
+];
+
+let ixFilter = "all";
+
+const TI = { lungs:"🫁", cns:"🧠", bones:"🦴", urine:"💧", bile:"🟡" };
+const TV = v => v===2?"✔":v===1?"±":"✖";
+const TC = v => v===2?"#16a34a":v===1?"#d97706":"#dc2626";
+
+// ══════════ RENDERING ══════════
+let activeTab = "drugs";
+let expanded = {};
+let searchVal = "";
+
+function toggle(id) { expanded[id] = !expanded[id]; render(); }
+
+function renderDrugs() {
+  const allItems = [];
+  DRUGS.forEach(g => g.items.forEach(d => allItems.push({...d, groupName:g.group, groupColor:g.groupColor, groupIcon:g.groupIcon})));
+  
+  const q = searchVal.toLowerCase();
+  const filtered = q ? allItems.filter(d => [d.name,d.trade,d.tag,d.notes,d.skat,...(d.warnings||[])].filter(Boolean).join(" ").toLowerCase().includes(q)) : null;
+  
+  if (filtered) {
+    if (filtered.length === 0) return '<div class="empty">Ничего не найдено</div>';
+    return filtered.map(d => drugCard(d)).join("");
+  }
+  
+  return DRUGS.map(g => `
+    <div class="group-header">
+      <div class="group-icon" style="background:${g.groupColor}">${g.groupIcon}</div>
+      <div class="group-title">${g.group}</div>
+    </div>
+    ${g.items.map(d => drugCard({...d, groupColor:g.groupColor})).join("")}
+  `).join("");
+}
+
+function drugCard(d) {
+  const id = d.name;
+  const open = expanded[id];
+  const tc = d.tagColor || d.groupColor || "#555";
+  const tissueHtml = d.tissue ? Object.entries(d.tissue).map(([k,v]) => 
+    `<span class="tissue" style="background:${TC(v)}15;color:${TC(v)}">${TI[k]} ${TV(v)}</span>`
+  ).join("") : "";
+  
+  return `<div class="drug">
+    <div class="drug-head" style="border-left-color:${tc}" onclick="toggle('${id}')">
+      <div style="flex:1;min-width:0">
+        <div class="drug-name">${d.name}</div>
+        ${d.trade ? `<div class="drug-trade">${d.trade}</div>` : ""}
+      </div>
+      ${d.tag ? `<span class="drug-tag" style="color:${tc};background:${tc}18">${d.tag}</span>` : ""}
+      <span class="drug-arrow ${open?"open":""}">▾</span>
+    </div>
+    <div class="drug-body ${open?"open":""}" style="border-left-color:${tc}">
+      <div class="chips">
+        <div class="chip"><div class="chip-label">Доза</div><div class="chip-value">${d.dose}</div></div>
+        <div class="chip"><div class="chip-label">Режим</div><div class="chip-value">${d.regime}</div></div>
+        <div class="chip"><div class="chip-label">Путь</div><div class="chip-value">${d.route}</div></div>
+        <div class="chip"><div class="chip-label">Макс.</div><div class="chip-value">${d.max}</div></div>
+      </div>
+      <div class="info-line"><b>Выведение:</b> ${d.excr}</div>
+      ${d.geb ? '<div class="info-line green"><b>ГЭБ:</b> ✔ Проникает</div>' : ""}
+      ${d.notes ? `<div class="info-line"><b>Примечание:</b> ${d.notes}</div>` : ""}
+      ${d.skat ? `<div class="skat-note">📋 СКАТ 2025: ${d.skat}</div>` : ""}
+      ${tissueHtml ? `<div class="tissue-bar">${tissueHtml}</div>` : ""}
+      ${(d.warnings||[]).map(w => `<div class="warn">⚠ ${w}</div>`).join("")}
+    </div>
+  </div>`;
+}
+
+function renderSites() {
+  return SITES.map((s,i) => {
+    const id = "s"+i;
+    const open = expanded[id];
+    return `<div class="site" onclick="toggle('${id}')">
+      <div class="site-head">
+        <span class="site-emoji">${s.emoji}</span>
+        <span class="site-name">${s.site}</span>
+        <span class="drug-arrow ${open?"open":""}">▾</span>
+      </div>
+      <div class="site-body ${open?"open":""}">
+        <div class="site-drugs">${s.drugs}</div>
+        <div class="site-note">${s.note}</div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function renderStrat() {
+  const stratsHtml = STRATS.map(s => `
+    <div class="strat" style="border-left:5px solid ${s.color}">
+      <div class="strat-type" style="color:${s.color}">Тип ${s.type}</div>
+      <div class="strat-desc">${s.desc}</div>
+      <div class="strat-abx">${s.abx}</div>
+      <div class="strat-criteria">Критерии: ${s.criteria}</div>
+    </div>
+  `).join("");
+  
+  const princHtml = PRINCIPLES.map((p,i) => `<div class="p-item">${i+1}. ${p}</div>`).join("");
+  
+  return `
+    <div style="font-size:13px;color:#475569;margin-bottom:14px;line-height:1.6">Стратификация пациентов по риску полирезистентных возбудителей (СКАТ 2025)</div>
+    ${stratsHtml}
+    <div class="principles">
+      <h3>Ключевые принципы СКАТ 2025</h3>
+      ${princHtml}
+    </div>
+  `;
+}
+
+function renderGenes() {
+  const introHtml = `<div class="gene-intro">
+    <b>ПЦР-тест на гены карбапенемаз</b> выявляет 5 основных генов: KPC, OXA-48, NDM, VIM, IMP. Результат определяет алгоритм антибиотикотерапии.<br><br>
+    <b>Класс A (сериновые):</b> KPC — ингибируется авибактамом ✔<br>
+    <b>Класс B (металло-β-лактамазы):</b> NDM, VIM, IMP — авибактам НЕ ингибирует ✖, но азтреонам стабилен ✔<br>
+    <b>Класс D (оксациллиназы):</b> OXA-48 — ингибируется авибактамом ✔
+  </div>`;
+
+  const genesHtml = GENES.map(g => {
+    const id = "g_" + g.gene;
+    const open = expanded[id];
+    return `<div class="gene-card" style="border-left:5px solid ${g.color}">
+      <div class="gene-head" onclick="toggle('${id}')">
+        <span class="gene-emoji">${g.emoji}</span>
+        <div style="flex:1">
+          <div class="gene-name" style="color:${g.color}">${g.gene}</div>
+          <div style="font-size:11px;color:#6b7280">${g.fullName}</div>
+        </div>
+        <span class="gene-class" style="color:${g.color};background:${g.color}18">Класс ${g.cls.split(" ")[0]}</span>
+        <span class="drug-arrow ${open?"open":""}">▾</span>
+      </div>
+      <div class="gene-body ${open?"open":""}">
+        <div class="gene-section">
+          <div class="gene-section-title">Описание</div>
+          <div class="gene-section-text">${g.desc}</div>
+        </div>
+        <div class="gene-section">
+          <div class="gene-section-title">Типичные возбудители</div>
+          <div class="gene-section-text">${g.organisms}</div>
+        </div>
+        <div class="gene-section">
+          <div class="gene-section-title">❌ Устойчивы (не работают)</div>
+          <div class="gene-section-text gene-r">${g.resistance}</div>
+        </div>
+        <div class="gene-section">
+          <div class="gene-section-title">✅ Сохраняют активность</div>
+          <div class="gene-section-text gene-s">${g.sensitive}</div>
+        </div>
+        <div class="gene-section">
+          <div class="gene-section-title">Схемы терапии</div>
+          ${g.therapy.map(t => `<div class="gene-therapy-item">${t}</div>`).join("")}
+        </div>
+        <div class="gene-algo">🎯 Алгоритм: ${g.algorithm}</div>
+        <div class="gene-skat">📋 ${g.skatNote}</div>
+        <div class="gene-warn">⚠ ${g.warning}</div>
+      </div>
+    </div>`;
+  }).join("");
+
+  const combosHtml = `
+    <div style="margin-top:20px;margin-bottom:10px;font-weight:800;font-size:15px;color:var(--text)">Комбинации генов</div>
+    ${GENE_COMBOS.map(c => `
+      <div class="combo-card" style="border-left:4px solid ${c.color}">
+        <div class="combo-title" style="color:${c.color}">${c.combo}</div>
+        <div class="combo-action">${c.action}</div>
+      </div>
+    `).join("")}
+  `;
+
+  const quickRef = `
+    <div style="margin-top:20px;background:#fff;border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)">
+      <div style="font-weight:800;font-size:14px;margin-bottom:10px">Быстрый алгоритм по результату ПЦР</div>
+      <div style="font-size:13px;line-height:2;color:#334155">
+        <div style="padding:6px 10px;background:#fef3c7;border-radius:8px;margin-bottom:4px"><b>KPC (+)</b> и/или <b>OXA-48 (+)</b> → <span style="color:#16a34a;font-weight:700">CAZ/AVI</span> (монотерапия возможна)</div>
+        <div style="padding:6px 10px;background:#fecaca;border-radius:8px;margin-bottom:4px"><b>NDM (+)</b> и/или <b>VIM (+)</b> и/или <b>IMP (+)</b> → <span style="color:#dc2626;font-weight:700">CAZ/AVI + АЗТРЕОНАМ</span> или <span style="font-weight:700">биапенем</span></div>
+        <div style="padding:6px 10px;background:#fed7aa;border-radius:8px;margin-bottom:4px"><b>KPC + NDM</b> (обе +) → <span style="color:#dc2626;font-weight:700">CAZ/AVI + АЗТРЕОНАМ</span> (авибактам vs KPC, азтреонам стабилен к NDM)</div>
+        <div style="padding:6px 10px;background:#e0e7ff;border-radius:8px"><b>Все (–)</b>, но R к карбапенемам → повторить ПЦР, подозрение на утрату порина/AmpC. <span style="font-weight:700">Меропенем макс. + 2-й АБ</span></div>
+      </div>
+    </div>
+  `;
+
+  return introHtml + genesHtml + combosHtml + quickRef;
+}
+
+function renderEmpiric() {
+  return `<div style="font-size:13px;color:#475569;margin-bottom:14px;line-height:1.6">Эмпирическая АМТ по локализации инфекции и типу пациента (СКАТ 2025, Приложения 2-4)</div>` +
+  EMPIRIC.map((e, i) => {
+    const id = "emp_" + i;
+    const open = expanded[id];
+    return `<div class="emp-loc">
+      <div class="emp-loc-head" onclick="toggle('${id}')">
+        <span style="font-size:20px">${e.emoji}</span>
+        <span class="emp-loc-name">${e.loc}</span>
+        <span class="drug-arrow ${open?"open":""}">▾</span>
+      </div>
+      <div class="emp-loc-body ${open?"open":""}">
+        ${e.types.map(t => `
+          <div class="emp-type-row" style="background:${t.color}10;border-left:4px solid ${t.color}">
+            <div class="emp-type-label" style="color:${t.color}">Тип ${t.type}</div>
+            <div class="emp-type-drugs">${t.drugs.split("\n").join("<br>")}</div>
+            ${t.note ? `<div class="emp-type-note">${t.note}</div>` : ""}
+          </div>
+        `).join("")}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function renderInteract() {
+  const filters = [
+    { key: "all", label: "Все" },
+    { key: "critical", label: "⛔ Опасные" },
+    { key: "important", label: "⚠ Важные" },
+    { key: "warning", label: "💡 Нерационально" },
+  ];
+  const filtered = ixFilter === "all" ? INTERACTIONS : INTERACTIONS.filter(x => x.severity === ixFilter);
+
+  return `
+    <div style="font-size:13px;color:#475569;margin-bottom:10px;line-height:1.6">Лекарственные взаимодействия и нерациональные комбинации (СКАТ 2025)</div>
+    <div class="ix-filter">
+      ${filters.map(f => `<button class="ix-filter-btn ${ixFilter===f.key?"active":""}" onclick="ixFilter='${f.key}';render()">${f.label}</button>`).join("")}
+    </div>
+    <div class="ix-grid">
+      ${filtered.map((ix, i) => {
+        const id = "ix_" + ix.drug1 + ix.drug2;
+        const open = expanded[id];
+        return `<div class="ix-card" onclick="toggle('${id}');event.stopPropagation()">
+          <div class="ix-head">
+            <span class="ix-icon">${ix.severity==="critical"?"⛔":ix.severity==="important"?"⚠":"💡"}</span>
+            <span class="ix-pair">${ix.drug1} + ${ix.drug2}</span>
+            <span class="ix-severity" style="color:${ix.color};background:${ix.color}15">${ix.sev_label}</span>
+          </div>
+          <div class="ix-body ${open?"open":""}">
+            <div style="margin-bottom:6px"><b>Эффект:</b> ${ix.effect}</div>
+            <div style="color:#0c6b5e;font-weight:600">✅ Действие: ${ix.action}</div>
+          </div>
+        </div>`;
+      }).join("")}
+    </div>
+  `;
+}
+
+function render() {
+  const c = document.getElementById("content");
+  if (activeTab === "drugs") c.innerHTML = renderDrugs();
+  else if (activeTab === "sites") c.innerHTML = renderSites();
+  else if (activeTab === "empiric") c.innerHTML = renderEmpiric();
+  else if (activeTab === "genes") c.innerHTML = renderGenes();
+  else if (activeTab === "interact") c.innerHTML = renderInteract();
+  else c.innerHTML = renderStrat();
+}
+
+// ══════════ EVENT LISTENERS ══════════
+document.querySelectorAll(".tab").forEach(t => {
+  t.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+    t.classList.add("active");
+    activeTab = t.dataset.tab;
+    render();
+  });
+});
+
+document.getElementById("search").addEventListener("input", e => {
+  searchVal = e.target.value;
+  if (activeTab !== "drugs") {
+    activeTab = "drugs";
+    document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+    document.querySelector('[data-tab="drugs"]').classList.add("active");
+  }
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
